@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>貓咪小日子｜My Little Pet</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- 核心套件與 addons 固定使用相同版本，不必安裝 npm。 -->
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div><p class="eyebrow">MY LITTLE PET · ひだまり日記</p><h1>貓咪小日子<span> ♡</span></h1><p class="subtitle">把平凡的一天，變成暖暖的小回憶。</p></div>
+      <div class="daytag" id="daytag">☀ &nbsp;布丁的日常</div>
+    </header>
+    <section class="card journey" aria-label="今日任務">
+      <div class="journey-head"><div><p class="eyebrow">DAILY BADGES / 今日任務</p><h2 id="chapterTitle">今日任務</h2></div><div class="wallet"><span id="coins">🪙 200</span><span id="love">♡ 10</span></div></div>
+      <div id="days" class="days" aria-label="故事進度"></div>
+      <p id="story" class="story"></p>
+      <div class="mission-head"><strong>今日任務</strong><small id="missionCount"></small></div><div id="missions" class="missions"></div>
+      <div class="journey-bottom"><small id="rewardNote">每日完成獎勵：100 金幣＋10 好感度</small><button id="nextDay" class="primary journey-next" disabled>領取今日獎勵</button></div>
+      <div id="storyEvent" class="story-event" hidden><strong>☔ 雨天的小故事</strong><p>雷聲讓小貓有點害怕，你想怎麼陪牠？</p><div class="event-options"><button data-event="hug" class="small">抱抱牠，陪在身邊</button><button data-event="window" class="small">一起看窗外的雨</button></div><p id="eventResult" role="status"></p></div>
+      <div id="ending" class="ending" hidden></div>
+    </section>
+    <div class="layout">
+      <section class="room card" aria-label="立體寵物房間">
+        <div class="roomhead"><div><span class="eyebrow">01 / OUR LITTLE HOME</span><h2 id="roomTitle">我的小房間</h2></div><button id="resetView" class="small" type="button" disabled>↺ 回到原視角</button></div>
+        <div id="viewport" class="viewport">
+          <div id="loading" class="loading">正在準備小房間……<br><small>需要網路載入 Three.js</small></div>
+          <div id="effect" class="effect" aria-hidden="true"></div>
+          <div class="scene-label">午後的陽光 · いつも一緒</div>
+        </div>
+        <div class="roomfoot"><span>拖曳旋轉 · 滾輪縮放 · 手機可用手指操作</span><span id="modelStatus">模型載入中</span></div>
+      </section>
+      <aside class="care card">
+        <p class="eyebrow">02 / CARE NOTE</p>
+        <div class="pethead"><div class="avatar" aria-hidden="true">🐾</div><div><h2><span id="petName">小貓</span> <span class="heart">♡</span></h2><small id="petType">你的暖暖小夥伴</small></div><span id="level" class="level">Lv. 1</span></div>
+        <div id="stats" class="stats" aria-label="寵物數值"></div>
+        <div class="experience"><span>成長經驗</span><span id="xpText">0 / 100</span></div><div class="bar xp"><i id="xpBar"></i></div>
+        <p id="message" class="message" role="status" aria-live="polite">主人，今天也要陪我玩喔！</p>
+        <div class="actions">
+          <button data-action="feed" class="feed" disabled><span>🍙</span>餵食<small>飽食 +20 · 罐頭 ×1</small></button>
+          <button data-action="bath" class="bath" disabled><span>🫧</span>洗澡<small>清潔 +30 · 用品 ×1</small></button>
+          <button data-action="play" class="play" disabled><span>🧶</span>陪玩<small>需購買毛線球</small></button>
+          <button data-action="sleep" class="sleep" disabled><span>🌙</span>睡覺<small>每日 3 次</small></button>
+        </div>
+        <div class="inventory-note" id="inventory"></div><div class="shortcut"><a href="#shop">🛍 到商店</a><a href="#miniGame">🎮 賺金幣</a></div>
+        <div class="rename-row"><input id="renameInput" class="name-input" aria-label="新的貓咪名字" placeholder="修改貓咪名字"><button id="renameButton" class="small" type="button">改名</button></div><p id="saveStatus" class="subtitle" role="status"></p><a href="index.html" class="back-link">返回領養首頁</a><button id="resetGame" class="reset" type="button" disabled>重新開始照顧</button>
+      </aside>
+    </div>
+    <div class="extra-layout">
+      <section class="card" id="shop"><p class="eyebrow">03 / LITTLE SHOP</p><h2>小小生活商店</h2><p class="subtitle">買到家具後，會直接出現在你的小房間。</p><div id="products" class="products"></div><p id="shopMessage" role="status" class="notice"></p></section>
+      <section class="card" id="miniGame"><p class="eyebrow">04 / PLAY CORNER</p><h2>動物記憶翻牌</h2><p class="subtitle">找出 6 組相同動物，每局獎勵 50 金幣＋20 EXP。</p><div id="quotaText" class="notice"></div><div class="mini-head"><span id="moves">步數 0</span><span id="pairs">配對 0 / 6</span></div><div id="memoryBoard" class="memory-board"></div><p id="gameMessage" role="status" class="notice">點擊兩張卡片來尋找相同動物。</p><button id="newRound" class="small" type="button">開始遊戲</button></section>
+    </div>
+    <footer>手繪小日子 · 每日養成版 V8 <span>✿</span> 每一次陪伴，都算數。</footer>
+  </main>
+  <script type="module" src="scene.js"></script>
+</body>
+</html>

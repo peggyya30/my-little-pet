@@ -1,0 +1,20 @@
+// Simulated Apps Script services. No live Google credentials or network are used.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {createHash} from 'node:crypto';
+import {fresh} from './progress.js';
+import {initial,validateSave} from './save.js';
+let rows=[],props={},locked=false;
+const sheet={getLastRow:()=>rows.length,appendRow:r=>rows.push([...r]),setFrozenRows(){},deleteRow:n=>rows.splice(n-1,1),getRange(r,c,h,w){return {setBackground(){return this;},setFontWeight(){return this;},getValues:()=>rows.slice(r-1,r-1+h).map(x=>x.slice(c-1,c-1+w)),setValues:a=>{rows[r-1]=[...a[0]];},createTextFinder(s){return {matchEntireCell(){return this;},findNext(){let i=rows.findIndex(x=>x[c-1]===s);return i<0?null:{getRow:()=>i+1};}};}}}};
+const ss={getId:()=> 'db',getSheetByName:()=>sheet};
+const ctx=vm.createContext({SpreadsheetApp:{getActiveSpreadsheet:()=>ss,openById:()=>ss,flush(){}},PropertiesService:{getScriptProperties:()=>({setProperty:(k,v)=>props[k]=v,getProperty:k=>props[k]})},LockService:{getScriptLock:()=>({waitLock(){locked=true;},hasLock:()=>locked,releaseLock(){locked=false;}})},ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>s})},Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,s)=>[...createHash('sha256').update(s).digest()]}});
+vm.runInContext(fs.readFileSync('backend/Code.gs','utf8'),ctx);
+const call=(action,params={})=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({action,...params})}}));
+assert.equal(call('ping').ok,false);ctx.setup();assert.equal(rows.length,1);ctx.setup();assert.equal(rows.length,1);assert.equal(call('ping').ok,true);
+const token='a'.repeat(32),other='b'.repeat(32),save={name:'=TEST',type:'orange',state:{...initial},progress:fresh()};
+assert.ok(validateSave(save));assert.equal(call('create',{token,save}).revision,1);assert.equal(rows.length,2);assert.notEqual(rows[1][0],token);assert.equal(rows[1][1],'貓咪：=TEST');assert.equal(call('create',{token,save}).ok,false);assert.equal(call('read',{token:other}).ok,false);
+let r=call('read',{token});assert.equal(r.save.name,save.name);assert.equal(r.revision,1);
+save.name='布丁';save.progress.coins=500;assert.equal(call('update',{token,revision:1,save}).revision,2);assert.equal(call('update',{token,revision:1,save}).ok,false);assert.equal(call('read',{token}).save.progress.coins,500);
+assert.equal(call('delete',{token,revision:1}).ok,false);assert.equal(call('delete',{token,revision:2}).ok,true);assert.equal(rows.length,1);assert.equal(call('read',{token}).ok,false);assert.equal(locked,false);
+assert.equal(call('create',{token,save:{...save,state:{...save.state,food:101}}}).ok,false);console.log('PASS: setup, ping, CRUD, token hash, isolation, conflict, validation, delete');
