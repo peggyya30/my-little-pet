@@ -25,11 +25,11 @@ export const DAILY_LIMIT=3;
 export const SLEEP_LIMIT=3;
 export const furnitureCount=g=>['bed','rug','plant'].filter(k=>g.owned[k]).length;
 export const sleepRemaining=g=>Math.max(0,SLEEP_LIMIT-g.counts.sleep);
-export function makeDaily(){return {date:localDate(),claimed:false,tasks:DAILY_TASKS.map(t=>[...t]),plays:0,round:null};}
+export function makeDaily(){return {date:localDate(),claimed:false,tasks:DAILY_TASKS.map(t=>[...t]),plays:0,round:null,mousePlays:0,mouseRound:null};}
 export function ensureDaily(g){if(g.daily?.date===localDate())return false;g.counts=Object.fromEntries(countKeys.map(k=>[k,0]));g.daily=makeDaily();return true;}
 
 export const fresh=()=>({
-  coins:200,love:10,food:3,soap:2,outfit:"none",
+  coins:200,love:10,food:3,soap:2,outfit:"none",mouseBest:0,
   owned:{bed:false,rug:false,plant:false,yarn:false},
   counts:Object.fromEntries(countKeys.map(k=>[k,0])),
   daily:makeDaily(),lifetime:emptyLifetime(),badges:{}
@@ -39,7 +39,7 @@ export function normalize(g){
   const p=fresh();
   if(!g||typeof g!=='object') return p;
   for(const k of ['coins','food','soap']) p[k]=int(g[k],p[k]);
-  p.love=int(g.love,10,100);
+  p.love=int(g.love,10,100);p.mouseBest=int(g.mouseBest,0,30);
   p.lifetime=normalizeLifetime(g);p.badges=normalizeBadges(g);
   p.outfit=typeof g.outfit==='string'&&OUTFITS.some(o=>o.id===g.outfit)?g.outfit:'none';
   for(const k of Object.keys(p.owned)) p.owned[k]=g.owned?.[k]===true;
@@ -48,6 +48,8 @@ export function normalize(g){
   if(g.daily && (!g.daily.date||g.daily.date===localDate())){
     p.daily.claimed=g.daily.claimed===true;
     p.daily.plays=int(g.daily.plays,Math.min(DAILY_LIMIT,p.counts.win),DAILY_LIMIT);
+    p.daily.mousePlays=int(g.daily.mousePlays,0,DAILY_LIMIT);
+    if(g.daily.mouseRound===p.daily.mousePlays&&p.daily.mousePlays>0)p.daily.mouseRound=p.daily.mousePlays;
     const r=g.daily.round;
     if(p.daily.plays>0 && validRound(r))p.daily.round={deck:[...r.deck],matched:[...r.matched],moves:int(r.moves),done:r.done===true};
   }
@@ -110,7 +112,7 @@ export function startRound(g){ensureDaily(g);if(g.daily.plays>=DAILY_LIMIT)retur
 // A pair attempt is recorded in the persistent round; only its last correct pair awards coins/XP.
 export function matchPair(g,s,a,b){ensureDaily(g);const r=g.daily.round;if(!r||r.done||a===b||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<12&&!r.matched.includes(i)))return 'invalid';r.moves++;if(r.deck[a]!==r.deck[b])return 'miss';r.matched.push(a,b);if(r.matched.length!==12)return 'match';r.done=true;g.coins+=50;g.counts.win++;g.lifetime.win++;g.lifetime.earned+=50;s.exp=Math.min(999999,s.exp+20);return 'win';}
 // Restarting the pet's progress must not grant another quota on the same day.
-export function resetProgress(g){ensureDaily(g);const next=fresh();next.daily.plays=g.daily.plays;next.daily.claimed=g.daily.claimed;next.counts={...g.counts};next.lifetime={...g.lifetime};next.badges={...g.badges};return next;}
+export function resetProgress(g){ensureDaily(g);const next=fresh();next.daily.plays=g.daily.plays;next.daily.mousePlays=g.daily.mousePlays;next.mouseBest=g.mouseBest;next.daily.claimed=g.daily.claimed;next.counts={...g.counts};next.lifetime={...g.lifetime};next.badges={...g.badges};return next;}
 
 
 export function claimDaily(g,s){
@@ -126,3 +128,10 @@ export function shuffle(){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
+
+// Mouse game: separate daily quota, one reward per started round.
+export const MOUSE_SECONDS=30;
+export function startMouse(g){ensureDaily(g);if(g.daily.mousePlays>=DAILY_LIMIT)return null;g.daily.mousePlays++;g.daily.mouseRound=g.daily.mousePlays;return {date:g.daily.date,id:g.daily.mouseRound};}
+function activeMouse(g,round){return !!round&&round.date===g.daily.date&&round.id===g.daily.mouseRound&&g.daily.mouseRound!==null;}
+export function abandonMouse(g,round){ensureDaily(g);if(!activeMouse(g,round))return false;g.daily.mouseRound=null;return true;}
+export function finishMouse(g,s,round,score){ensureDaily(g);if(!activeMouse(g,round)||!Number.isInteger(score)||score<0||score>MOUSE_SECONDS)return null;g.daily.mouseRound=null;g.mouseBest=Math.max(g.mouseBest,score);const coins=Math.min(50,score*2,999999-g.coins),exp=score===0?0:score>=15?20:10;g.coins+=coins;g.lifetime.earned+=coins;s.exp=Math.min(999999,s.exp+exp);return {coins,exp};}
