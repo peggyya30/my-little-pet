@@ -1,0 +1,22 @@
+/* V15: four picture-only meters, matching the original cat's warm outlines. */
+.compact-stats{gap:8px;max-width:500px;flex:1;justify-content:center;grid-template-columns:repeat(4,minmax(0,1fr));}
+.status-icon{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:65px;padding:5px 8px 6px;border:1px solid #e4d3c0;border-radius:16px;background:#fff9ef;color:#775b4d;box-shadow:0 2px 0 #c3a48920;cursor:pointer;}
+.status-icon:hover,.status-icon:focus-visible{background:#fff4e3;outline:2px solid #bd9c83;outline-offset:2px;}
+.status-picture{width:46px;height:46px;display:block;}
+.status-art{width:100%;height:100%;display:block;overflow:visible;}
+.status-empty{filter:saturate(.14);opacity:.40;}
+.status-track{width:100%;max-width:48px;height:5px;border-radius:5px;background:#e8dfd1;overflow:hidden;display:block;}
+.status-track i{display:block;height:100%;border-radius:5px;background:var(--stat-color);transition:width .24s ease;}
+.status-icon.low{border-color:#d8ad73;background:#fff3df;--stat-color:#d59e5c!important;}
+.status-icon.critical{border-color:#cf8f86;background:#f9e6df;--stat-color:#cd7e79!important;}
+.status-alert{position:absolute;right:3px;top:3px;width:16px;height:16px;line-height:16px;border-radius:50%;background:#ba746e;color:#fff;font:700 11px/16px system-ui;text-align:center;}
+.status-detail{position:absolute;z-index:12;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#fffaf0;border:1px solid #c9ae97;border-radius:8px;white-space:nowrap;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #79594b22;pointer-events:none;}
+.status-detail[hidden],.status-alert[hidden],#lowMood[hidden]{display:none!important;}
+.mood-copy{min-width:0;display:grid;gap:3px;}
+#lowMood{color:#a45e57;font-size:12px;line-height:1.4;}
+#stage[data-mood="sad"] .cat-button:not(.is-feed):not(.is-bath):not(.is-play):not(.is-sleep):not(.is-tap){animation:v15-sad-breathe 3.4s ease-in-out infinite;}
+#stage[data-mood="sad"] .cat-button.is-tap{animation:v15-sad-tap .45s ease-in-out 1;}
+@keyframes v15-sad-breathe{0%,100%{transform:translateY(3px) scale(.99,.99)}50%{transform:translateY(5px) scale(1,.975)}}
+@keyframes v15-sad-tap{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg) translateY(2px)}}
+@media(max-width:600px){.compact-stats{max-width:none;gap:6px;}.status-icon{min-height:58px;padding:4px 6px;}.status-picture{width:40px;height:40px;}.status-detail{font-size:11px;padding:5px;}.status-icon:first-child .status-detail{left:0;transform:none;}.status-icon:last-child .status-detail{left:auto;right:0;transform:none;}}
+@media(prefers-reduced-motion:reduce){#stage[data-mood="sad"] .cat-button:not(.is-feed):not(.is-bath):not(.is-play):not(.is-sleep),.status-track i{animation:none!important;transition:none!important;}}
