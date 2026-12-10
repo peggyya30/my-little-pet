@@ -27,11 +27,11 @@ export const DAILY_LIMIT=3;
 export const SLEEP_LIMIT=3;
 export const furnitureCount=g=>['bed','rug','plant'].filter(k=>g.owned[k]).length;
 export const sleepRemaining=g=>Math.max(0,SLEEP_LIMIT-g.counts.sleep);
-export function makeDaily(){return {date:localDate(),claimed:false,tasks:DAILY_TASKS.map(t=>[...t]),plays:0,round:null,mousePlays:0,mouseRound:null};}
+export function makeDaily(){return {date:localDate(),claimed:false,tasks:DAILY_TASKS.map(t=>[...t]),plays:0,round:null,mousePlays:0,mouseRound:null,cafePlays:0,cafeRound:null};}
 export function ensureDaily(g){if(g.daily?.date===localDate())return false;g.counts=Object.fromEntries(countKeys.map(k=>[k,0]));g.daily=makeDaily();return true;}
 
 export const fresh=()=>({
-  coins:200,love:10,food:3,soap:2,outfit:"none",mouseBest:0,
+  coins:200,love:10,food:3,soap:2,outfit:"none",mouseBest:0,cafeBest:0,
   owned:{bed:false,rug:false,plant:false,yarn:false,...Object.fromEntries(Object.keys(DECOR).map(k=>[k,false]))},
   counts:Object.fromEntries(countKeys.map(k=>[k,0])),
   daily:makeDaily(),lifetime:emptyLifetime(),badges:{}
@@ -41,7 +41,7 @@ export function normalize(g){
   const p=fresh();
   if(!g||typeof g!=='object') return p;
   for(const k of ['coins','food','soap']) p[k]=int(g[k],p[k]);
-  p.love=int(g.love,10,100);p.mouseBest=int(g.mouseBest,0,30);
+  p.love=int(g.love,10,100);p.mouseBest=int(g.mouseBest,0,30);p.cafeBest=int(g.cafeBest,0,2000);
   p.lifetime=normalizeLifetime(g);p.badges=normalizeBadges(g);
   p.outfit=typeof g.outfit==='string'&&OUTFITS.some(o=>o.id===g.outfit)?g.outfit:'none';
   for(const k of Object.keys(p.owned)) p.owned[k]=g.owned?.[k]===true;
@@ -51,6 +51,8 @@ export function normalize(g){
     p.daily.claimed=g.daily.claimed===true;
     p.daily.plays=int(g.daily.plays,Math.min(DAILY_LIMIT,p.counts.win),DAILY_LIMIT);
     p.daily.mousePlays=int(g.daily.mousePlays,0,DAILY_LIMIT);
+    p.daily.cafePlays=int(g.daily.cafePlays,0,DAILY_LIMIT);
+    if(g.daily.cafeRound===p.daily.cafePlays&&p.daily.cafePlays>0)p.daily.cafeRound=p.daily.cafePlays;
     if(g.daily.mouseRound===p.daily.mousePlays&&p.daily.mousePlays>0)p.daily.mouseRound=p.daily.mousePlays;
     const r=g.daily.round;
     if(p.daily.plays>0 && validRound(r))p.daily.round={deck:[...r.deck],matched:[...r.matched],moves:int(r.moves),done:r.done===true};
@@ -101,7 +103,7 @@ export function buy(g,k){
   ensureDaily(g);
   const i=ITEMS[k]; if(!i) return '找不到商品。';
   if(k in g.owned && g.owned[k]) return '這件物品已經擁有囉！';
-  if(g.coins<i.price) return '金幣不足，先去玩翻牌遊戲吧！';
+  if(g.coins<i.price) return '金幣不足，先去遊樂園賺取金幣吧！';
   g.coins-=i.price;
   if(k in g.owned) g.owned[k]=true; else g[k]++;
   g.counts.buyAny++;
@@ -114,7 +116,7 @@ export function startRound(g){ensureDaily(g);if(g.daily.plays>=DAILY_LIMIT)retur
 // A pair attempt is recorded in the persistent round; only its last correct pair awards coins/XP.
 export function matchPair(g,s,a,b){ensureDaily(g);const r=g.daily.round;if(!r||r.done||a===b||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<12&&!r.matched.includes(i)))return 'invalid';r.moves++;if(r.deck[a]!==r.deck[b])return 'miss';r.matched.push(a,b);if(r.matched.length!==12)return 'match';r.done=true;g.coins+=50;g.counts.win++;g.lifetime.win++;g.lifetime.earned+=50;s.exp=Math.min(999999,s.exp+20);return 'win';}
 // Restarting the pet's progress must not grant another quota on the same day.
-export function resetProgress(g){ensureDaily(g);const next=fresh();next.daily.plays=g.daily.plays;next.daily.mousePlays=g.daily.mousePlays;next.mouseBest=g.mouseBest;next.daily.claimed=g.daily.claimed;next.counts={...g.counts};next.lifetime={...g.lifetime};next.badges={...g.badges};return next;}
+export function resetProgress(g){ensureDaily(g);const next=fresh();next.daily.plays=g.daily.plays;next.daily.mousePlays=g.daily.mousePlays;next.mouseBest=g.mouseBest;next.cafeBest=g.cafeBest;next.daily.cafePlays=g.daily.cafePlays;next.daily.claimed=g.daily.claimed;next.counts={...g.counts};next.lifetime={...g.lifetime};next.badges={...g.badges};return next;}
 
 
 export function claimDaily(g,s){
@@ -137,3 +139,10 @@ export function startMouse(g){ensureDaily(g);if(g.daily.mousePlays>=DAILY_LIMIT)
 function activeMouse(g,round){return !!round&&round.date===g.daily.date&&round.id===g.daily.mouseRound&&g.daily.mouseRound!==null;}
 export function abandonMouse(g,round){ensureDaily(g);if(!activeMouse(g,round))return false;g.daily.mouseRound=null;return true;}
 export function finishMouse(g,s,round,score){ensureDaily(g);if(!activeMouse(g,round)||!Number.isInteger(score)||score<0||score>MOUSE_SECONDS)return null;g.daily.mouseRound=null;g.mouseBest=Math.max(g.mouseBest,score);const coins=Math.min(50,score*2,999999-g.coins),exp=score===0?0:score>=15?20:10;g.coins+=coins;g.lifetime.earned+=coins;s.exp=Math.min(999999,s.exp+exp);return {coins,exp};}
+
+// Café quota is independent. Round tokens are single-use and date-bound.
+export const CAFE_SECONDS=60;
+export function startCafe(g){ensureDaily(g);if(g.daily.cafePlays>=DAILY_LIMIT)return null;g.daily.cafePlays++;g.daily.cafeRound=g.daily.cafePlays;return {date:g.daily.date,id:g.daily.cafeRound};}
+export const activeCafe=(g,r)=>!!r&&r.date===g.daily.date&&r.id===g.daily.cafeRound&&g.daily.cafeRound!==null;
+export function abandonCafe(g,r){ensureDaily(g);if(!activeCafe(g,r))return false;g.daily.cafeRound=null;return true;}
+export function finishCafe(g,s,r,score){ensureDaily(g);if(!activeCafe(g,r)||!Number.isInteger(score)||score<0||score>2000)return null;g.daily.cafeRound=null;g.cafeBest=Math.max(g.cafeBest,score);const coins=Math.max(0,Math.min(90,Math.floor(score/5),999999-g.coins)),exp=score>=250?30:score>=100?20:score>0?10:0;g.coins+=coins;g.lifetime.earned+=coins;s.exp=Math.min(999999,s.exp+exp);return {coins,exp};}

@@ -31,7 +31,7 @@ export function setupJourney(get,commit,isBusy,onPurchase=()=>{}){
     $('ending').hidden=true;
     say('inventory',`🎒 背包：罐頭 ${g.food} 個・泡泡 ${g.soap} 個・毛線球 ${g.owned.yarn?'✓':'未購買'}｜家具 ${furnitureCount(g)}/3`);
     $('products').replaceChildren(...Object.entries(ITEMS).map(([key,item])=>{
-      const el=document.createElement('article'); el.className='product';
+      const el=document.createElement('article'); el.className='product'+(item.premium?' premium-product':'');
       const icon=document.createElement('img'); icon.className='product-icon item-art'; icon.src=itemImage(key); icon.alt='';
       const name=document.createElement('strong'); name.textContent=item.name;
       const desc=document.createElement('small'); desc.textContent=item.desc;
@@ -39,7 +39,7 @@ export function setupJourney(get,commit,isBusy,onPurchase=()=>{}){
       const owned=g.owned[key]; b.textContent=owned?'✓ 已擁有':`🪙 ${item.price} 購買`;
       b.disabled=!!owned||g.coins<item.price||isBusy();
       b.addEventListener('click',()=>{ if(isBusy()) return; const err=buy(get().g,key); say('shopMessage',err||`已購買 ${item.name}！`); if(!err){commit();onPurchase(key,item);} });
-      el.append(icon,name,desc,b); return el;
+      if(item.premium){const tag=document.createElement('span');tag.className='premium-tag';tag.textContent='✦ 珍藏系列';el.append(tag);}el.append(icon,name,desc,b); return el;
     }));
   }
 
