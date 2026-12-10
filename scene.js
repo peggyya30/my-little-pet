@@ -1,3 +1,4 @@
+import {scheduleSync} from './account.js';
 import * as THREE from 'three';
 import {readSave,writeSave,initial,validName,cats} from './save.js';
 import {resetProgress,care as applyCare,careBlockReason,sleepRemaining,ensureDaily} from './progress.js';
@@ -115,7 +116,7 @@ let state={...profile.state},progress=profile.progress;
 let active=null,start=0;
 const buttons=[...document.querySelectorAll('[data-action]')];
 function renderName(){ $('petName').textContent=profile.name;$('roomTitle').textContent=profile.name+'的小房間';$('daytag').textContent='☀ '+profile.name+'的日常';$('petType').textContent=cats[profile.type].label;$('renameInput').value=profile.name;}
-function persist(){ $('saveStatus').textContent=writeSave({...profile,state,progress})?'✓ 已儲存在此瀏覽器':'儲存失敗，請檢查瀏覽器設定';}
+function persist(){ if(writeSave({...profile,state,progress}))scheduleSync();else $('saveStatus').textContent='儲存失敗，請檢查瀏覽器設定';}
 $('renameButton').addEventListener('click',()=>{const name=$('renameInput').value.trim();if(!validName(name)){$('saveStatus').textContent='請輸入1～12個字的名字。';return;}profile.name=name;renderName();persist();});
 const statInfo=[['food','🍙 飽食度','#dcb478'],['mood','♡ 心情','#dfa2aa'],['clean','🫧 清潔度','#9cbec5'],['energy','☀ 體力','#a9bf92']];
 $('stats').innerHTML=statInfo.map(([k,n,c])=>`<div><div class="statline"><span>${n}</span><b id="${k}Text"></b></div><div class="bar" style="--fill:${c}"><i id="${k}Bar"></i></div></div>`).join('');
@@ -148,3 +149,5 @@ renderer.setAnimationLoop(()=>{const now=performance.now()/1000;let t=active?now
 });
 
 window.addEventListener("focus",()=>{if(ensureDaily(progress))commit();});setInterval(()=>{if(ensureDaily(progress))commit();},30000);
+
+window.addEventListener("online",scheduleSync);window.addEventListener("focus",scheduleSync);

@@ -1,3 +1,4 @@
+import {scheduleSync,flush} from './account.js';
 import {awardBadges,badgeList} from './achievements.js';
 import {readSave,writeSave,initial,validName,cats} from './save.js';
 import {resetProgress,care,tasks,ITEMS,ensureDaily,careBlockReason,sleepRemaining,SLEEP_LIMIT,localDate} from './progress.js';
@@ -15,7 +16,7 @@ function renderSupplies(id){const keys=Object.keys(itemRoom).filter(k=>itemRoom[
 function showPurchase(key,item){showRoom(itemRoom[key]);close();$('message').textContent=`${item.name}到家了！${key==='yarn'?'現在可以陪玩囉 ♡':key in progress.owned?'已布置好囉 ♡':'已補充到房間和背包 ♡'}`;const el=$('roomSupplies').querySelector(`[data-item="${key}"]`);el?.classList.add('new-item');}
 function renderName(){$('petName').textContent=profile.name;$('petType').textContent=cats[profile.type].label;$('renameInput').value=profile.name;$('catSprite').src=sprite(profile.type,progress.outfit);$('catSprite').alt=profile.name+'，'+cats[profile.type].label;$('growthCat').src=$('catSprite').src;}
 function render(){ensureDaily(progress);renderOutfit();for(const [k] of statInfo){$(`${k}Text`).textContent=state[k];$(`${k}Bar`).style.width=state[k]+'%';}let xp=state.exp%100;$('xpText').textContent=xp+' / 100';$('xpBar').style.width=xp+'%';const lv=Math.floor(state.exp/100)+1;$('level').textContent='Lv. '+lv;$('mainXpBar').style.width=xp+'%';$('mainXpText').textContent=xp+' / 100 EXP';$('nextLevel').textContent='距 Lv. '+(lv+1)+' 還差 '+(100-xp)+' ›';$('growthLevel').textContent='Lv. '+lv;$('growthNeed').textContent='距離 Lv. '+(lv+1)+' 還差 '+(100-xp)+' EXP';$('growthXpBar').style.width=xp+'%';$('growthXpText').textContent=xp+' / 100 EXP';renderCare();showRoom(rooms[roomIndex].id);journey.render();renderAchievements();let list=tasks(progress,state),count=list.filter(t=>t.done).length;$(`quickQuest`).textContent=progress.daily?.claimed?`已完成 ♡`:`${count}/${list.length} 完成`;$('questDot').hidden=progress.daily?.claimed||count!==list.length;$('bagItems').replaceChildren(...Object.entries(ITEMS).map(([key,item])=>{const d=document.createElement('button'),icon=document.createElement('img'),name=document.createElement('b'),count=document.createElement('small');icon.src=`images/${key}.svg`;icon.alt="";icon.className="item-art";name.textContent=item.name;count.textContent=key in progress.owned?(progress.owned[key]?'已擁有':'尚未購買'):`持有 ${progress[key]} 個`;d.type='button';d.disabled=key in progress.owned?!progress.owned[key]:progress[key]<1;d.setAttribute('aria-label',`查看${item.name}`);d.addEventListener('click',()=>{showRoom(itemRoom[key]);close();$('message').textContent=`這是${item.name}，就在${rooms[roomIndex].title}裡喔 ♡`;});d.append(icon,name,count);return d;}));}
-function commit(){const gained=awardBadges(progress,state,localDate());render();if(gained.length)showBadgeToast(gained);$('saveStatus').textContent=writeSave({...profile,state,progress})?'✓ 已自動儲存於此瀏覽器':'儲存失敗，請檢查瀏覽器設定';}
+function commit(){const gained=awardBadges(progress,state,localDate());render();if(gained.length)showBadgeToast(gained);if(writeSave({...profile,state,progress}))scheduleSync();else $('saveStatus').textContent='儲存失敗，請檢查瀏覽器設定';}
 const journey=setupJourney(()=>({g:progress,s:state}),commit,()=>busy,showPurchase);
 function renderCare(){
   const missing=[];
@@ -59,3 +60,5 @@ let toastTimer;function showBadgeToast(gained){const t=$('achievementToast');t.t
 renderName();commit();
 
 function refreshDate(){if(ensureDaily(progress))commit();}window.addEventListener('focus',refreshDate);setInterval(refreshDate,30000);
+
+window.addEventListener("online",scheduleSync);window.addEventListener("focus",scheduleSync);
