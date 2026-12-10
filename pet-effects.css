@@ -1,0 +1,37 @@
+/* V13: layered SVG care animation, aligned to the original 320×300 cat sprite. */
+.cat-button{position:relative}
+.care-visual{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.care-fx-svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cat-button.is-feed{animation:v13-chew .62s ease-in-out 5;transform-origin:50% 85%}
+.cat-button.is-bath{animation:v13-scrub .62s ease-in-out 5;transform-origin:50% 85%}
+.cat-button.is-play{animation:v13-hop .8s ease-in-out 4;transform-origin:50% 92%}
+.cat-button.is-sleep{animation:v13-nap 1.3s ease-in-out 3;transform-origin:50% 94%}
+@keyframes v13-chew{0%,100%{transform:scale(1)}50%{transform:translateY(6px) scale(1.025,.96)}}
+@keyframes v13-scrub{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes v13-hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-17px) rotate(4deg)}}
+@keyframes v13-nap{0%,100%{transform:scale(1.035,.93)}50%{transform:scale(1.055,.90)}}
+.fx-mouth{animation:v13-mouth .62s ease-in-out 5;transform-origin:160px 176px}
+@keyframes v13-mouth{0%,100%{opacity:0;transform:scaleY(.2)}45%{opacity:1;transform:scaleY(1)}}
+.fx-bite{opacity:0;animation:v13-bite .62s ease-in var(--delay) both}
+@keyframes v13-bite{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1;transform:translateY(-69px)}100%{opacity:0;transform:translateY(-69px) scale(.35)}}
+.fx-bowl{animation:v13-pop .25s ease-out both;transform-origin:160px 265px}
+@keyframes v13-pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.fx-sponge{animation:v13-sponge .8s ease-in-out 3;transform-origin:224px 194px}
+@keyframes v13-sponge{0%,100%{transform:translateX(0) rotate(8deg)}50%{transform:translate(-92px,-5px) rotate(-12deg)}}
+.fx-foam{animation:v13-foam 3.6s ease both;transform-origin:160px 180px}
+@keyframes v13-foam{0%{opacity:0;transform:scale(.7)}20%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+.fx-drop{opacity:0;animation:v13-water .45s linear var(--delay) 7}
+@keyframes v13-water{0%{opacity:0;transform:translateY(0)}25%{opacity:.85}100%{opacity:0;transform:translate(-15px,90px)}}
+.fx-bubble{animation:v13-bubble 1.2s ease-out var(--delay) 3 both}
+@keyframes v13-bubble{0%{opacity:0;transform:translateY(20px)}20%{opacity:1}100%{opacity:0;transform:translateY(-65px)}}
+.fx-yarn{animation:v13-yarn .85s ease-in-out 4;transform-origin:45px 250px}
+@keyframes v13-yarn{0%,100%{transform:translate(0,0) rotate(-15deg)}50%{transform:translate(220px,-17px) rotate(145deg)}}
+.fx-spark{animation:v13-fade 1.1s ease-in-out 3}.fx-twinkle{animation:v13-fade .9s ease-in-out infinite alternate}
+@keyframes v13-fade{0%,100%{opacity:.2}50%{opacity:1}}
+.fx-zzz{animation:v13-dream 1.3s ease-out 3 both}
+@keyframes v13-dream{0%{opacity:0;transform:translate(-5px,16px)}30%{opacity:1}100%{opacity:0;transform:translate(3px,-12px)}}
+.sound-settings{margin:14px 0;padding:14px;border:1px solid #e5d1bf;border-radius:16px;background:#fff7ed;display:grid;gap:10px}
+.sound-settings label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}.sound-settings input[type=checkbox]{accent-color:#b88f83;width:18px;height:18px}.sound-settings input[type=range]{accent-color:#b88f83;max-width:55%}.sound-settings small{line-height:1.5;color:#927967}.sound-btn{white-space:nowrap;font-size:13px;padding:6px 10px;min-height:34px;line-height:1.1}.sound-btn[aria-pressed=false]{opacity:.7}.sound-btn:focus-visible{outline:2px solid #9c7766;outline-offset:2px}
+@media(max-width:600px){.sound-btn{font-size:11px;padding:5px 8px}.sound-btn .sound-word{display:none}.sound-settings{padding:10px}}
+@media(prefers-reduced-motion:reduce){.care-fx-svg *,.cat-button.is-feed,.cat-button.is-bath,.cat-button.is-play,.cat-button.is-sleep{animation:none!important}.fx-bite,.fx-drop{opacity:0}.fx-foam,.fx-zzz{opacity:1}}
+@media(max-width:600px){.game-header{flex-wrap:wrap;gap:7px}.top-tools{flex-wrap:wrap;gap:5px;margin-left:auto}.top-tools .pill{padding:6px 8px}.sound-btn .sound-word{display:inline}}
