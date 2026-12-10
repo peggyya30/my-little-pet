@@ -1,3 +1,4 @@
+import {itemImage} from './decor.js';
 import {ITEMS,tasks,buy,claimDaily,startRound,matchPair,ensureDaily,DAILY_LIMIT,furnitureCount} from './progress.js';
 const $=id=>document.getElementById(id);
 
@@ -25,13 +26,13 @@ export function setupJourney(get,commit,isBusy,onPurchase=()=>{}){
     }));
     $('nextDay').disabled=g.daily?.claimed===true||completed!==list.length||isBusy();
     $('nextDay').textContent=g.daily?.claimed===true?'今天的獎勵已領取':'領取今日獎勵';
-    say('rewardNote',g.daily?.claimed===true?'今天的任務已完成，明天再來領取新獎勵吧 ♡':'完成獎勵：100 金幣＋10 好感度＋20 EXP');
+    say('rewardNote',g.daily?.claimed===true?'今天的任務已完成，明天再來領取新獎勵吧 ♡':'完成獎勵：100 金幣＋10 好感度＋20 成長星星');
     $('storyEvent').hidden=true;
     $('ending').hidden=true;
     say('inventory',`🎒 背包：罐頭 ${g.food} 個・泡泡 ${g.soap} 個・毛線球 ${g.owned.yarn?'✓':'未購買'}｜家具 ${furnitureCount(g)}/3`);
     $('products').replaceChildren(...Object.entries(ITEMS).map(([key,item])=>{
       const el=document.createElement('article'); el.className='product';
-      const icon=document.createElement('img'); icon.className='product-icon item-art'; icon.src=`images/${key}.svg`; icon.alt='';
+      const icon=document.createElement('img'); icon.className='product-icon item-art'; icon.src=itemImage(key); icon.alt='';
       const name=document.createElement('strong'); name.textContent=item.name;
       const desc=document.createElement('small'); desc.textContent=item.desc;
       const b=document.createElement('button'); b.className='small purchase';
@@ -46,7 +47,7 @@ export function setupJourney(get,commit,isBusy,onPurchase=()=>{}){
     if(isBusy()) return;
     const {g,s}=get();
     if(claimDaily(g,s)){
-      say('message','今日徽章收集完成！獲得 100 金幣、10 好感度、20 EXP ♡');
+      say('message','今日徽章收集完成！獲得 100 金幣、10 好感度、20 成長星星 ♡');
       commit();
     }
   });
@@ -84,7 +85,7 @@ export function setupJourney(get,commit,isBusy,onPurchase=()=>{}){
     if(result==='miss'){
       locked=true;commit();say('gameMessage','這兩張不一樣，再試試看 ♡');
       timer=setTimeout(()=>{if(get().g.daily.round!==r)return;opened=[];locked=false;draw();},780);
-    }else{opened=[];commit();say('gameMessage',result==='win'?'全部配對成功！+50 金幣、+20 EXP'+(Math.floor(s.exp/100)>before?' ✨ 升級了！':''): '配對成功！繼續找下一組。');}
+    }else{opened=[];commit();say('gameMessage',result==='win'?'全部配對成功！+50 金幣、+20 成長星星'+(Math.floor(s.exp/100)>before?' ✨ 升級了！':''): '配對成功！繼續找下一組。');}
   }
   function restart(){clearTimeout(timer);seenRound=null;opened=[];locked=false;syncRound();}
   $('newRound').addEventListener('click',()=>{if(isBusy()||locked)return;const {g}=get();if(ensureDaily(g)){commit();}if(g.daily.plays>=DAILY_LIMIT)return;if(g.daily.round&&!g.daily.round.done&&!confirm('放棄這局不會退還遊玩次數，確定開始下一局？'))return;if(startRound(g))commit();});

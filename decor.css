@@ -1,0 +1,15 @@
+/* V16: compact icon-based care indicators. */
+.v16-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:13px!important;line-height:1.25;font-weight:500;font-variant-numeric:tabular-nums;vertical-align:middle;}
+.v16-chip img{width:23px;height:23px;object-fit:contain;flex:none;}
+.care-action .care-stock{display:flex;align-items:center;justify-content:center;gap:9px;padding:3px 9px;max-width:100%;}
+.care-action small{display:flex;justify-content:center;align-items:center;}
+.care-action small .v16-chip img{width:27px;height:27px;}
+.care-action .care-stock .v16-chip img{width:21px;height:21px;}
+#inventory{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 9px;}
+#inventory .v16-chip{font-size:11px!important;}
+#inventory .v16-chip img{width:19px;height:19px;}
+.sound-settings select{font-family:inherit;font-size:14px;color:#77594a;background:#fffaf1;border:1px solid #ddc4b2;border-radius:10px;padding:8px;max-width:65%;}
+@media(max-width:600px){.care-action .care-stock{gap:4px;padding:2px 3px;flex-wrap:wrap}.v16-chip{font-size:11px!important;gap:2px}.care-action .care-stock .v16-chip img{width:16px;height:16px}.care-action small .v16-chip img{width:21px;height:21px}#inventory{gap:2px 5px}#inventory .v16-chip img{width:15px;height:15px}#inventory .v16-chip{font-size:10px!important}.dock-intro{align-items:flex-start}.dock-intro>span{flex-shrink:0}}
+/* Side props can be cropped by the portrait room viewport. Show their actual art as small room thumbnails there. */
+.room-item.decor-mobile{display:none}
+@media(max-width:600px){.room-item.decor-mobile{display:block;flex:0 1 34px}.room-supplies{flex-wrap:wrap;justify-content:flex-end;align-items:flex-end}}

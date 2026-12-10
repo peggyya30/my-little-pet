@@ -1,3 +1,4 @@
+import {DECOR} from './decor.js';
 import {OUTFITS} from './wardrobe.js';
 import {emptyLifetime,normalizeLifetime,normalizeBadges} from './achievements.js';
 export const ITEMS={
@@ -6,7 +7,8 @@ export const ITEMS={
   yarn:{name:'粉嫩毛線球',icon:'🧶',price:60,desc:'陪玩必備玩具，購買一次即可重複使用'},
   bed:{name:'柔軟小床',icon:'🛏️',price:150,desc:'睡覺時額外恢復 10 體力'},
   rug:{name:'櫻花地毯',icon:'🌸',price:100,desc:'讓小家更溫馨'},
-  plant:{name:'小盆栽',icon:'🪴',price:60,desc:'為房間增添綠意'}
+  plant:{name:'小盆栽',icon:'🪴',price:60,desc:'為房間增添綠意'},
+  ...DECOR
 };
 
 export const CARE={
@@ -30,7 +32,7 @@ export function ensureDaily(g){if(g.daily?.date===localDate())return false;g.cou
 
 export const fresh=()=>({
   coins:200,love:10,food:3,soap:2,outfit:"none",mouseBest:0,
-  owned:{bed:false,rug:false,plant:false,yarn:false},
+  owned:{bed:false,rug:false,plant:false,yarn:false,...Object.fromEntries(Object.keys(DECOR).map(k=>[k,false]))},
   counts:Object.fromEntries(countKeys.map(k=>[k,0])),
   daily:makeDaily(),lifetime:emptyLifetime(),badges:{}
 });
