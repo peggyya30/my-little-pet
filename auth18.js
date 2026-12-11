@@ -1,0 +1,6 @@
+// Passwords stay in the form; only a PBKDF2-derived credential is sent over HTTPS.
+export const normalizeUsername=s=>String(s??'').trim().toLowerCase();
+export const validUsername=s=>/^[a-z0-9]{4,12}$/.test(s);
+export function validatePassword(p){if(typeof p!=='string'||p.length<8||p.length>64||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p))throw Error('密碼須為8～64字元，至少包含一個英文字母和數字');}
+export function checkCredentials(name,password,confirmation){const username=normalizeUsername(name);if(!validUsername(username))throw Error('帳號須為4～12碼英文或數字');validatePassword(password);if(password!==confirmation)throw Error('兩次密碼不一致');return username;}
+export async function passwordProof(username,password){if(!validUsername(username)||typeof password!=='string'||password.length<1||password.length>64)throw Error('請確認帳號和密碼格式');if(!globalThis.crypto?.subtle)throw Error('請使用 HTTPS 正式網站或 localhost 開啟遊戲');const enc=new TextEncoder();const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('little-paws:v18:'+username),iterations:600000,hash:'SHA-256'},base,256);return [...new Uint8Array(bits)].map(n=>n.toString(16).padStart(2,'0')).join('');}
